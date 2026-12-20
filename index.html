@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Ben Gomez — Cybersecurity & IT</title>
   <link rel="icon" type="image/png" sizes="16x16" href="img/favicon-16.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png" />
@@ -15,22 +15,24 @@
       --bg2: #0a0b0c;
       --bg3: #17191b;
       --border: #232527;
-      --green: #ffffff;
-      --green-dim: #d7d9d9;
-      --green-glow: rgba(255,255,255,0.10);
-      --cyan: #b7bcbc;
+      --green: #00ff9d;
+      --green-dim: #5dffc2;
+      --green-glow: rgba(0,255,157,0.14);
+      --cyan: #2dd4bf;
       --text: #e6e8e7;
       --text-dim: #94999a;
       --danger: #ff5c5c;
       --mono: 'Share Tech Mono', monospace;
       --sans: 'Inter', sans-serif;
+
+      --nav-height: calc(56px + env(safe-area-inset-top, 0px));
     }
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
     html {
       scroll-behavior: smooth;
-      scroll-padding-top: 56px;
+      scroll-padding-top: var(--nav-height);
     }
 
     body {
@@ -41,24 +43,117 @@
       line-height: 1.7;
     }
 
-    /* Fixed canvas that draws a drifting network of nodes behind everything.
-       It reacts to scroll position (parallax) so it feels alive as you move
-       down the page, instead of a static backdrop. */
-    #bg-fx {
+    .bg-grid {
       position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
+      inset: -48px;
+      z-index: -3;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(0,255,157,0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,255,157,0.07) 1px, transparent 1px);
+      background-size: 46px 46px;
+      animation: gridDrift 70s linear infinite;
+      -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 20%, black 40%, transparent 85%);
+      mask-image: radial-gradient(ellipse 80% 70% at 50% 20%, black 40%, transparent 85%);
+    }
+
+    @keyframes gridDrift {
+      from { background-position: 0 0, 0 0; }
+      to   { background-position: 46px 46px, 46px 46px; }
+    }
+
+    .bg-scan {
+      position: fixed;
+      left: 0; right: 0;
+      height: 45vh;
+      z-index: -2;
+      pointer-events: none;
+      background: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(0,255,157,0.05) 45%,
+        rgba(0,255,157,0.09) 50%,
+        rgba(0,255,157,0.05) 55%,
+        transparent 100%
+      );
+      animation: scanSweep 14s ease-in-out infinite;
+      will-change: transform;
+    }
+
+    @keyframes scanSweep {
+      0%   { transform: translateY(-50vh); }
+      100% { transform: translateY(160vh); }
+    }
+
+    .aurora {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .aurora-blob {
+      position: absolute;
+      width: 60vmax;
+      height: 60vmax;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.16;
+      will-change: transform;
+    }
+
+    .aurora-blob.b1 {
+      background: var(--green);
+      top: -22%;
+      left: -12%;
+      animation: driftA 34s ease-in-out infinite;
+    }
+
+    .aurora-blob.b2 {
+      background: var(--cyan);
+      bottom: -26%;
+      right: -16%;
+      opacity: 0.14;
+      animation: driftB 42s ease-in-out infinite;
+    }
+
+    .aurora-blob.b3 {
+      background: var(--green-dim);
+      top: 28%;
+      left: 50%;
+      opacity: 0.10;
+      animation: driftC 50s ease-in-out infinite;
+    }
+
+    @keyframes driftA {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(8vw, 6vh) scale(1.12); }
+    }
+
+    @keyframes driftB {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(-7vw, -5vh) scale(1.08); }
+    }
+
+    @keyframes driftC {
+      0%, 100% { transform: translate(-50%, 0) scale(1); }
+      50% { transform: translate(-50%, 8vh) scale(0.92); }
+    }
+
+    .bg-vignette {
+      position: fixed;
+      inset: 0;
       z-index: -1;
-      display: block;
+      pointer-events: none;
+      background: radial-gradient(ellipse 100% 70% at 50% 0%, transparent 40%, rgba(6,6,7,0.65) 100%);
     }
 
     body::before {
       content: '';
       position: fixed;
       inset: 0;
-      background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px);
+      background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,255,157,0.025) 2px, rgba(0,255,157,0.025) 4px);
       pointer-events: none;
       z-index: 999;
     }
@@ -67,14 +162,20 @@
       position: fixed;
       top: 0; left: 0; right: 0;
       z-index: 100;
-      background: rgba(10,14,15,0.92);
+      background: rgba(10,14,15,0.96);
       backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
-      padding: 0 2rem;
-      height: 56px;
+      padding: env(safe-area-inset-top, 0px) 2rem 0;
+      height: var(--nav-height);
       display: flex;
       align-items: center;
       justify-content: space-between;
+
+      transform: translateZ(0);
+      -webkit-transform: translateZ(0);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
     }
 
     .nav-logo {
@@ -98,8 +199,6 @@
 
     .nav-logo span { color: var(--text-dim); }
 
-    nav ul { display: flex; gap: 2rem; list-style: none; align-items: center; }
-
     nav a {
       color: var(--text-dim);
       text-decoration: none;
@@ -111,11 +210,70 @@
 
     nav a:hover { color: var(--green); }
 
-    .nav-back {
+
+    .nav-menu { position: relative; }
+
+    .nav-toggle {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+      width: 36px;
+      height: 36px;
+      background: transparent;
       border: 1px solid var(--border);
-      padding: 0.35rem 0.75rem;
-      border-radius: 3px;
+      border-radius: 4px;
+      cursor: pointer;
+      padding: 0;
     }
+
+    .nav-toggle:hover { border-color: var(--green); }
+
+    .nav-toggle span {
+      display: block;
+      width: 16px;
+      height: 2px;
+      background: var(--green);
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .nav-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .nav-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+    .nav-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    .nav-dropdown {
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      min-width: 170px;
+      background: rgba(10,14,15,0.98);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.1rem;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-6px);
+      transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s;
+    }
+
+    .nav-dropdown.open {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .nav-dropdown a {
+      padding: 0.55rem 0.8rem;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .nav-dropdown a:hover { background: var(--bg3); color: var(--green); }
 
     .hero {
       min-height: 100vh;
@@ -322,6 +480,121 @@
     .scan-item .icon { flex-shrink: 0; }
     .scan-before .scan-item .icon { color: var(--danger); }
     .scan-after .scan-item .icon { color: var(--green); }
+
+    /* Live Security Feed — styled after the digest email */
+    .digest-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      max-width: 560px;
+    }
+
+    .digest-header {
+      background: var(--green);
+      color: #060607;
+      padding: 0.9rem 1.5rem;
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.08em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .digest-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(6,6,7,0.88);
+      color: var(--green);
+      padding: 0.3rem 0.65rem 0.3rem 0.5rem;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    .digest-live::before {
+      content: '';
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: digestPulse 2s ease infinite;
+    }
+
+    .digest-live.digest-offline {
+      color: var(--danger);
+    }
+
+    .digest-live.digest-offline::before {
+      background: var(--danger);
+      animation: none;
+    }
+
+    @keyframes digestPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    .digest-body { padding: 1.5rem; }
+
+    .digest-window {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-bottom: 1rem;
+    }
+
+    .digest-cat {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--green);
+      margin: 1rem 0 0.4rem;
+      letter-spacing: 0.03em;
+    }
+
+    .digest-cat:first-child { margin-top: 0; }
+
+    .digest-list { list-style: none; padding-left: 0; }
+
+    .digest-list li {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-dim);
+      padding: 0.2rem 0 0.2rem 1rem;
+      position: relative;
+      line-height: 1.6;
+      word-break: break-word;
+    }
+
+    .digest-list li::before {
+      content: '-';
+      position: absolute;
+      left: 0;
+      color: var(--green);
+    }
+
+    .digest-list li.digest-extra { opacity: 0.6; }
+    .digest-list li.digest-extra::before { content: ''; }
+
+    .digest-empty {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-dim);
+      padding: 0.5rem 0 1rem;
+    }
+
+    .digest-footer {
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    .digest-footer a { color: var(--cyan); text-decoration: none; }
+    .digest-footer a:hover { color: var(--green); }
 
     .skills-grid {
       display: grid;
@@ -532,7 +805,6 @@
     footer a:hover { color: var(--green); }
 
     @media (max-width: 600px) {
-      nav ul { display: none; }
       .scan-compare { grid-template-columns: 1fr; }
       .hero h1 { font-size: 2.2rem; }
       .stack-grid { grid-template-columns: 1fr; }
@@ -541,26 +813,43 @@
     @media (prefers-reduced-motion: reduce) {
       .cursor { animation: none; }
       .stack-status::before { animation: none; }
+      .aurora-blob { animation: none; }
+      .bg-grid { animation: none; }
+      .bg-scan { display: none; }
+      .digest-live::before { animation: none; }
     }
   </style>
 </head>
 <body>
 
-<canvas id="bg-fx"></canvas>
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="bg-scan" aria-hidden="true"></div>
+<div class="aurora" aria-hidden="true">
+  <span class="aurora-blob b1"></span>
+  <span class="aurora-blob b2"></span>
+  <span class="aurora-blob b3"></span>
+</div>
+<div class="bg-vignette" aria-hidden="true"></div>
 
 <nav>
   <a href="#home" class="nav-logo">
     <img src="img/logo.png" alt="Bendigos Web logo" />
     <span>~/</span>bengomez
   </a>
-  <ul>
-    <li><a href="#home">home</a></li>
-    <li><a href="#security">security</a></li>
-    <li><a href="#skills">skills</a></li>
-    <li><a href="#experience">experience</a></li>
-    <li><a href="#projects">projects</a></li>
-    <li><a href="#contact">contact</a></li>
-  </ul>
+  <div class="nav-menu">
+    <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-dropdown" aria-label="Open navigation menu">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-dropdown" id="nav-dropdown">
+      <a href="#home">home</a>
+      <a href="#live-feed">live feed</a>
+      <a href="#security">security</a>
+      <a href="#skills">skills</a>
+      <a href="#experience">experience</a>
+      <a href="#projects">projects</a>
+      <a href="#contact">contact</a>
+    </div>
+  </div>
 </nav>
 
 <div id="home" class="hero">
@@ -574,10 +863,32 @@
     <div class="hero-actions">
       <a href="mailto:Ben.J.Gomez@icloud.com" class="btn btn-primary">Get in Touch</a>
       <a href="#security" class="btn btn-ghost">View Security Stack</a>
-      <a href="Resume.docx" download class="btn btn-ghost">Download Résumé</a>
+      <a href="Resume.pdf" download class="btn btn-ghost">Download Résumé</a>
     </div>
   </div>
 </div>
+
+<section id="live-feed">
+  <div class="section-label">// real-time telemetry</div>
+  <h2>Live Security Feed</h2>
+  <p style="color:var(--text-dim); margin-bottom:2rem; font-size:14px;">
+    Pulled directly from the security monitor daemon running on this server — the same categories you'd see in an email digest, refreshed automatically.
+  </p>
+
+  <div class="digest-card" id="digest-card">
+    <div class="digest-header">
+      <span>SECURITY DIGEST</span>
+      <span class="digest-live" id="digest-live">LIVE</span>
+    </div>
+    <div class="digest-body">
+      <div class="digest-window" id="digest-window">Connecting…</div>
+      <div id="digest-categories">
+        <div class="digest-empty">Waiting for data…</div>
+      </div>
+      <div class="digest-footer" id="digest-footer">bendigosweb.com</div>
+    </div>
+  </div>
+</section>
 
 <section id="security">
   <div class="section-label">// live production server</div>
@@ -675,7 +986,7 @@
     <div class="scan-box scan-before">
       <div class="scan-box-header">BEFORE — baseline scan</div>
       <div class="scan-body">
-        <div class="scan-item"><span class="icon">✗</span> Apache version exposed</div>
+        <div class="scan-item"><span class="icon">✗</span> Apache/2.4.66 version exposed</div>
         <div class="scan-item"><span class="icon">✗</span> X-Frame-Options header missing</div>
         <div class="scan-item"><span class="icon">✗</span> X-Content-Type-Options missing</div>
         <div class="scan-item"><span class="icon">✗</span> X-XSS-Protection missing</div>
@@ -907,13 +1218,6 @@
     <div class="edu-list">
       <div class="edu-item">
         <div>
-          <div class="edu-degree">Bachelor's Degree in Cybersecurity</div>
-          <div class="edu-school">Central Arizona College</div>
-        </div>
-        <div class="edu-badge">IN PROGRESS</div>
-      </div>
-      <div class="edu-item">
-        <div>
           <div class="edu-degree">General Educational Development (GED)</div>
           <div class="edu-school">Rio Salado College</div>
         </div>
@@ -942,6 +1246,43 @@
 </footer>
 
 <script>
+  // Compact nav menu — a small anchored popover, not a full-width panel.
+  (function () {
+    var toggle   = document.getElementById('nav-toggle');
+    var dropdown = document.getElementById('nav-dropdown');
+    if (!toggle || !dropdown) return;
+
+    function closeMenu() {
+      dropdown.classList.remove('open');
+      toggle.setAttribute('aria-expanded', 'false');
+    }
+    function openMenu() {
+      dropdown.classList.add('open');
+      toggle.setAttribute('aria-expanded', 'true');
+    }
+
+    toggle.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (dropdown.classList.contains('open')) { closeMenu(); } else { openMenu(); }
+    });
+
+    Array.prototype.forEach.call(dropdown.querySelectorAll('a'), function (a) {
+      a.addEventListener('click', closeMenu);
+    });
+
+    document.addEventListener('click', function (e) {
+      if (!dropdown.contains(e.target) && e.target !== toggle) {
+        closeMenu();
+      }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeMenu();
+    });
+  })();
+</script>
+
+<script>
   if (history.scrollRestoration) {
     history.scrollRestoration = 'manual';
   }
@@ -953,111 +1294,75 @@
 </script>
 
 <script>
-  // Fixed-canvas network background: a field of drifting nodes connected
-  // by faint lines, parallaxing at different speeds as the page scrolls so
-  // the backdrop feels like it has depth rather than just sitting still.
+  // Live Security Feed — polls a JSON file written by security_monitor.py
+  // (see write_feed_json() in the updated script) and renders it in the
+  // same category/line format as the email digest.
   (function () {
-    var canvas = document.getElementById('bg-fx');
-    if (!canvas || !canvas.getContext) return;
-    var ctx = canvas.getContext('2d');
-    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var FEED_URL = '/security-feed.json';
+    var POLL_MS = 60000; // 1 minute
 
-    var w, h, particles;
-    var NUM_PARTICLES = 60;
-    var MAX_DIST = 130;
+    var windowEl = document.getElementById('digest-window');
+    var catsEl   = document.getElementById('digest-categories');
+    var footerEl = document.getElementById('digest-footer');
+    var liveEl   = document.getElementById('digest-live');
 
-    function resize() {
-      w = canvas.width = window.innerWidth;
-      h = canvas.height = window.innerHeight;
+    function escapeHTML(s) {
+      return String(s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
     }
 
-    function makeParticles() {
-      particles = [];
-      for (var i = 0; i < NUM_PARTICLES; i++) {
-        particles.push({
-          x: Math.random() * w,
-          y: Math.random() * h,
-          vx: (Math.random() - 0.5) * 0.12,
-          vy: (Math.random() - 0.5) * 0.12,
-          depth: 0.25 + Math.random() * 0.85 // controls parallax speed + size
-        });
-      }
-    }
+    function render(data) {
+      var categories = (data && data.categories) || {};
+      var keys = Object.keys(categories);
+      var total = keys.reduce(function (sum, k) { return sum + categories[k].length; }, 0);
 
-    var scrollY = window.scrollY || 0;
-    var targetScrollY = scrollY;
-
-    function wrappedY(p) {
-      var y = p.y - targetScrollY * p.depth * 0.07;
-      y = ((y % h) + h) % h;
-      return y;
-    }
-
-    function drawFrame() {
-      ctx.clearRect(0, 0, w, h);
-
-      var positions = [];
-      for (var i = 0; i < particles.length; i++) {
-        positions.push(wrappedY(particles[i]));
+      if (data && data.window_start && data.window_end) {
+        windowEl.textContent = data.window_start + ' \u2192 ' + data.window_end + ' \u00b7 ' + total + ' event(s)';
+      } else {
+        windowEl.textContent = total + ' event(s)';
       }
 
-      for (var i = 0; i < particles.length; i++) {
-        var a = particles[i];
-        for (var j = i + 1; j < particles.length; j++) {
-          var b = particles[j];
-          var dx = a.x - b.x;
-          var dy = positions[i] - positions[j];
-          var dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < MAX_DIST) {
-            ctx.strokeStyle = 'rgba(255,255,255,' + (0.09 * (1 - dist / MAX_DIST)) + ')';
-            ctx.lineWidth = 1;
-            ctx.beginPath();
-            ctx.moveTo(a.x, positions[i]);
-            ctx.lineTo(b.x, positions[j]);
-            ctx.stroke();
+      if (total === 0) {
+        catsEl.innerHTML = '<div class="digest-empty">No events in the current window. All clear.</div>';
+      } else {
+        catsEl.innerHTML = keys.sort().map(function (cat) {
+          var lines = categories[cat];
+          var shown = lines.slice(0, 15);
+          var extra = lines.length - shown.length;
+          var items = shown.map(function (l) { return '<li>' + escapeHTML(l) + '</li>'; }).join('');
+          if (extra > 0) {
+            items += '<li class="digest-extra">...and ' + extra + ' more</li>';
           }
-        }
+          return '<h4 class="digest-cat">' + escapeHTML(cat) + ' (' + lines.length + ')</h4>' +
+                 '<ul class="digest-list">' + items + '</ul>';
+        }).join('');
       }
 
-      for (var i = 0; i < particles.length; i++) {
-        var p = particles[i];
-        ctx.fillStyle = 'rgba(255,255,255,' + (0.15 + p.depth * 0.3) + ')';
-        ctx.beginPath();
-        ctx.arc(p.x, positions[i], 1 + p.depth * 1.3, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      var synced = data && data.generated_at ? data.generated_at : new Date().toLocaleString();
+      footerEl.innerHTML = 'bendigosweb.com &middot; last synced ' + escapeHTML(synced);
+
+      liveEl.classList.remove('digest-offline');
+      liveEl.textContent = 'LIVE';
     }
 
-    function animate() {
-      scrollY += (targetScrollY - scrollY) * 0.08;
-      for (var i = 0; i < particles.length; i++) {
-        var p = particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        if (p.x < 0) p.x = w; else if (p.x > w) p.x = 0;
-        if (p.y < 0) p.y = h; else if (p.y > h) p.y = 0;
-      }
-      drawFrame();
-      requestAnimationFrame(animate);
+    function showOffline() {
+      liveEl.classList.add('digest-offline');
+      liveEl.textContent = 'OFFLINE';
     }
 
-    window.addEventListener('scroll', function () {
-      targetScrollY = window.scrollY;
-    }, { passive: true });
-
-    window.addEventListener('resize', function () {
-      resize();
-    });
-
-    resize();
-    makeParticles();
-
-    if (reduceMotion) {
-      // Respect reduced-motion: draw one static frame, no continuous animation.
-      drawFrame();
-    } else {
-      requestAnimationFrame(animate);
+    function poll() {
+      fetch(FEED_URL + '?t=' + Date.now(), { cache: 'no-store' })
+        .then(function (res) {
+          if (!res.ok) { throw new Error('bad status'); }
+          return res.json();
+        })
+        .then(render)
+        .catch(showOffline);
     }
+
+    poll();
+    setInterval(poll, POLL_MS);
   })();
 </script>
 
