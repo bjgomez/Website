@@ -11,20 +11,22 @@
   <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #060607;
-      --bg2: #0a0b0c;
-      --bg3: #17191b;
-      --border: #232527;
-      --green: #00ff9d;
-      --green-dim: #5dffc2;
-      --green-glow: rgba(0,255,157,0.14);
-      --cyan: #2dd4bf;
+      --bg: #050505;
+      --bg2: #070707;
+      --bg3: #0d0d0d;
+      --border: #1b1b1b;
+      --accent: #c9872f;
+      --accent-bright: #e6a752;
+      --accent-glow: rgba(201,135,47,0.09);
+      --accent-secondary: #9c8268;
       --text: #e6e8e7;
       --text-dim: #94999a;
-      --danger: #ff5c5c;
+      --danger: #dc4a3d;
       --mono: 'Share Tech Mono', monospace;
       --sans: 'Inter', sans-serif;
-
+      /* Nav height includes the device's safe-area inset (notch/status bar)
+         so the fixed nav, the scroll offset below, and the page content
+         all agree on exactly how tall it is. */
       --nav-height: calc(56px + env(safe-area-inset-top, 0px));
     }
 
@@ -43,14 +45,20 @@
       line-height: 1.7;
     }
 
+    /* Animated background, three cheap layers, none of them per-frame JS:
+       1) a faint drifting grid (circuit-board/terminal feel)
+       2) soft blurred teal/blue color blobs that slowly drift
+       3) a thin teal scan line that sweeps top to bottom
+       All three move via transform/background-position only, so they're
+       GPU-friendly and render the same on mobile and desktop. */
     .bg-grid {
       position: fixed;
       inset: -48px;
       z-index: -3;
       pointer-events: none;
       background-image:
-        linear-gradient(rgba(0,255,157,0.07) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0,255,157,0.07) 1px, transparent 1px);
+        linear-gradient(rgba(201,135,47,0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(201,135,47,0.045) 1px, transparent 1px);
       background-size: 46px 46px;
       animation: gridDrift 70s linear infinite;
       -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 20%, black 40%, transparent 85%);
@@ -71,9 +79,9 @@
       background: linear-gradient(
         to bottom,
         transparent 0%,
-        rgba(0,255,157,0.05) 45%,
-        rgba(0,255,157,0.09) 50%,
-        rgba(0,255,157,0.05) 55%,
+        rgba(201,135,47,0.03) 45%,
+        rgba(201,135,47,0.05) 50%,
+        rgba(201,135,47,0.03) 55%,
         transparent 100%
       );
       animation: scanSweep 14s ease-in-out infinite;
@@ -99,30 +107,30 @@
       height: 60vmax;
       border-radius: 50%;
       filter: blur(80px);
-      opacity: 0.16;
+      opacity: 0.09;
       will-change: transform;
     }
 
     .aurora-blob.b1 {
-      background: var(--green);
+      background: var(--accent);
       top: -22%;
       left: -12%;
       animation: driftA 34s ease-in-out infinite;
     }
 
     .aurora-blob.b2 {
-      background: var(--cyan);
+      background: var(--accent-secondary);
       bottom: -26%;
       right: -16%;
-      opacity: 0.14;
+      opacity: 0.06;
       animation: driftB 42s ease-in-out infinite;
     }
 
     .aurora-blob.b3 {
-      background: var(--green-dim);
+      background: var(--accent-bright);
       top: 28%;
       left: 50%;
-      opacity: 0.10;
+      opacity: 0.05;
       animation: driftC 50s ease-in-out infinite;
     }
 
@@ -146,14 +154,14 @@
       inset: 0;
       z-index: -1;
       pointer-events: none;
-      background: radial-gradient(ellipse 100% 70% at 50% 0%, transparent 40%, rgba(6,6,7,0.65) 100%);
+      background: radial-gradient(ellipse 100% 70% at 50% 0%, transparent 35%, rgba(2,2,2,0.82) 100%);
     }
 
     body::before {
       content: '';
       position: fixed;
       inset: 0;
-      background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,255,157,0.025) 2px, rgba(0,255,157,0.025) 4px);
+      background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(201,135,47,0.015) 2px, rgba(201,135,47,0.015) 4px);
       pointer-events: none;
       z-index: 999;
     }
@@ -162,7 +170,7 @@
       position: fixed;
       top: 0; left: 0; right: 0;
       z-index: 100;
-      background: rgba(10,14,15,0.96);
+      background: rgba(3,3,3,0.96);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
@@ -171,7 +179,10 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-
+      /* Forces its own GPU compositing layer. Without this, iOS Safari can
+         redraw a fixed element with backdrop-filter a frame or two late
+         during momentum scrolling, so page content briefly shows through
+         above/behind the bar — this pins it so it never lags the scroll. */
       transform: translateZ(0);
       -webkit-transform: translateZ(0);
       backface-visibility: hidden;
@@ -183,7 +194,7 @@
       align-items: center;
       gap: 0.6rem;
       font-family: var(--mono);
-      color: var(--green);
+      color: var(--accent);
       font-size: 14px;
       letter-spacing: 0.05em;
       text-decoration: none;
@@ -208,9 +219,10 @@
       transition: color 0.2s;
     }
 
-    nav a:hover { color: var(--green); }
+    nav a:hover { color: var(--accent); }
 
-
+    /* Hamburger + compact dropdown — a small anchored popover, not a
+       full-width mobile menu, at every screen size. */
     .nav-menu { position: relative; }
 
     .nav-toggle {
@@ -228,13 +240,13 @@
       padding: 0;
     }
 
-    .nav-toggle:hover { border-color: var(--green); }
+    .nav-toggle:hover { border-color: var(--accent); }
 
     .nav-toggle span {
       display: block;
       width: 16px;
       height: 2px;
-      background: var(--green);
+      background: var(--accent);
       transition: transform 0.2s ease, opacity 0.2s ease;
     }
 
@@ -247,7 +259,7 @@
       top: calc(100% + 10px);
       right: 0;
       min-width: 170px;
-      background: rgba(10,14,15,0.98);
+      background: rgba(3,3,3,0.98);
       border: 1px solid var(--border);
       border-radius: 6px;
       padding: 0.4rem;
@@ -273,7 +285,7 @@
       white-space: nowrap;
     }
 
-    .nav-dropdown a:hover { background: var(--bg3); color: var(--green); }
+    .nav-dropdown a:hover { background: var(--bg3); color: var(--accent); }
 
     .hero {
       min-height: 100vh;
@@ -300,7 +312,7 @@
       display: inline-block;
       width: 8px;
       height: 14px;
-      background: var(--green);
+      background: var(--accent);
       animation: blink 1s step-end infinite;
       vertical-align: middle;
     }
@@ -316,11 +328,11 @@
       margin-bottom: 0.5rem;
     }
 
-    .hero h1 span { color: var(--green); }
+    .hero h1 span { color: var(--accent); }
 
     .hero-role {
       font-family: var(--mono);
-      color: var(--cyan);
+      color: var(--accent-secondary);
       font-size: 14px;
       margin-bottom: 1.5rem;
       letter-spacing: 0.05em;
@@ -348,10 +360,10 @@
       border: none;
     }
 
-    .btn-primary { background: var(--green); color: #060607; font-weight: 700; }
-    .btn-primary:hover { background: var(--green-dim); }
-    .btn-ghost { background: transparent; color: var(--green); border: 1px solid var(--green); }
-    .btn-ghost:hover { background: var(--green-glow); }
+    .btn-primary { background: var(--accent); color: #060607; font-weight: 700; }
+    .btn-primary:hover { background: var(--accent-bright); }
+    .btn-ghost { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+    .btn-ghost:hover { background: var(--accent-glow); }
 
     section {
       max-width: 900px;
@@ -363,7 +375,7 @@
     .section-label {
       font-family: var(--mono);
       font-size: 11px;
-      color: var(--green);
+      color: var(--accent);
       letter-spacing: 0.15em;
       text-transform: uppercase;
       margin-bottom: 0.5rem;
@@ -407,7 +419,7 @@
       width: 32px;
       height: 32px;
       border-radius: 4px;
-      background: var(--green-glow);
+      background: var(--accent-glow);
       border: 1px solid rgba(255,255,255,0.16);
       display: flex;
       align-items: center;
@@ -416,7 +428,7 @@
       flex-shrink: 0;
     }
 
-    .stack-name { font-family: var(--mono); font-size: 13px; color: var(--green); }
+    .stack-name { font-family: var(--mono); font-size: 13px; color: var(--accent); }
     .stack-desc { font-size: 13px; color: var(--text-dim); line-height: 1.6; }
 
     .stack-status {
@@ -425,7 +437,7 @@
       gap: 0.4rem;
       font-family: var(--mono);
       font-size: 10px;
-      color: var(--green);
+      color: var(--accent);
       margin-top: 0.75rem;
       letter-spacing: 0.05em;
     }
@@ -435,7 +447,7 @@
       width: 6px;
       height: 6px;
       border-radius: 50%;
-      background: var(--green);
+      background: var(--accent);
       animation: pulse 2s ease infinite;
     }
 
@@ -464,7 +476,7 @@
     }
 
     .scan-before .scan-box-header { color: var(--danger); background: rgba(255,92,92,0.06); }
-    .scan-after .scan-box-header { color: var(--green); background: var(--green-glow); }
+    .scan-after .scan-box-header { color: var(--accent); background: var(--accent-glow); }
     .scan-body { padding: 1rem; }
 
     .scan-item {
@@ -479,7 +491,7 @@
 
     .scan-item .icon { flex-shrink: 0; }
     .scan-before .scan-item .icon { color: var(--danger); }
-    .scan-after .scan-item .icon { color: var(--green); }
+    .scan-after .scan-item .icon { color: var(--accent); }
 
     /* Live Security Feed — styled after the digest email */
     .digest-card {
@@ -491,8 +503,9 @@
     }
 
     .digest-header {
-      background: var(--green);
-      color: #060607;
+      background: var(--bg3);
+      color: var(--accent);
+      border-bottom: 1px solid var(--border);
       padding: 0.9rem 1.5rem;
       font-family: var(--mono);
       font-weight: 700;
@@ -507,10 +520,7 @@
       display: inline-flex;
       align-items: center;
       gap: 0.4rem;
-      background: rgba(6,6,7,0.88);
-      color: var(--green);
-      padding: 0.3rem 0.65rem 0.3rem 0.5rem;
-      border-radius: 999px;
+      color: var(--accent);
       font-size: 10px;
       font-weight: 700;
       letter-spacing: 0.08em;
@@ -521,7 +531,7 @@
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: var(--green);
+      background: var(--accent);
       animation: digestPulse 2s ease infinite;
     }
 
@@ -548,7 +558,7 @@
     .digest-cat {
       font-family: var(--mono);
       font-size: 12px;
-      color: var(--green);
+      color: var(--accent);
       margin: 1rem 0 0.4rem;
       letter-spacing: 0.03em;
     }
@@ -571,7 +581,7 @@
       content: '-';
       position: absolute;
       left: 0;
-      color: var(--green);
+      color: var(--accent);
     }
 
     .digest-list li.digest-extra { opacity: 0.6; }
@@ -593,8 +603,8 @@
       color: var(--text-dim);
     }
 
-    .digest-footer a { color: var(--cyan); text-decoration: none; }
-    .digest-footer a:hover { color: var(--green); }
+    .digest-footer a { color: var(--accent-secondary); text-decoration: none; }
+    .digest-footer a:hover { color: var(--accent); }
 
     .skills-grid {
       display: grid;
@@ -612,7 +622,7 @@
     .skill-group h3 {
       font-family: var(--mono);
       font-size: 11px;
-      color: var(--green);
+      color: var(--accent);
       letter-spacing: 0.1em;
       text-transform: uppercase;
       margin-bottom: 0.75rem;
@@ -635,7 +645,7 @@
     .exp-item {
       background: var(--bg2);
       border: 1px solid var(--border);
-      border-left: 2px solid var(--green);
+      border-left: 2px solid var(--accent);
       border-radius: 0 4px 4px 0;
       padding: 1.5rem;
     }
@@ -650,7 +660,7 @@
     }
 
     .exp-title { font-weight: 600; color: #f2f3f3; font-size: 15px; }
-    .exp-company { font-family: var(--mono); font-size: 12px; color: var(--cyan); }
+    .exp-company { font-family: var(--mono); font-size: 12px; color: var(--accent-secondary); }
     .exp-duration { font-family: var(--mono); font-size: 11px; color: var(--text-dim); white-space: nowrap; }
 
     .exp-bullets { list-style: none; }
@@ -666,7 +676,7 @@
       content: '>';
       position: absolute;
       left: 0;
-      color: var(--green);
+      color: var(--accent);
       font-family: var(--mono);
     }
 
@@ -684,7 +694,7 @@
       transition: border-color 0.2s;
     }
 
-    .project-card:hover { border-color: var(--green); }
+    .project-card:hover { border-color: var(--accent); }
     .project-icon { font-size: 1.5rem; margin-bottom: 0.75rem; }
     .project-name { font-weight: 600; color: #f2f3f3; margin-bottom: 0.5rem; }
     .project-desc { font-size: 13px; color: var(--text-dim); line-height: 1.6; }
@@ -695,13 +705,13 @@
       gap: 0.35rem;
       font-family: var(--mono);
       font-size: 12px;
-      color: var(--green);
+      color: var(--accent);
       text-decoration: none;
       margin-top: 0.9rem;
       letter-spacing: 0.02em;
     }
 
-    .project-link:hover { color: var(--cyan); }
+    .project-link:hover { color: var(--accent-secondary); }
 
     .certs-grid {
       display: grid;
@@ -738,16 +748,16 @@
     }
 
     .edu-degree { font-weight: 500; color: #f2f3f3; }
-    .edu-school { font-family: var(--mono); font-size: 12px; color: var(--cyan); margin-top: 0.2rem; }
+    .edu-school { font-family: var(--mono); font-size: 12px; color: var(--accent-secondary); margin-top: 0.2rem; }
 
     .edu-badge {
       font-family: var(--mono);
       font-size: 10px;
       padding: 0.3rem 0.7rem;
       border-radius: 2px;
-      background: var(--green-glow);
+      background: var(--accent-glow);
       border: 1px solid rgba(255,255,255,0.22);
-      color: var(--green);
+      color: var(--accent);
       letter-spacing: 0.05em;
     }
 
@@ -786,7 +796,7 @@
       transition: color 0.2s;
     }
 
-    .contact-link:hover { color: var(--green); }
+    .contact-link:hover { color: var(--accent); }
 
     footer {
       border-top: 1px solid var(--border);
@@ -802,7 +812,7 @@
       text-decoration: none;
     }
 
-    footer a:hover { color: var(--green); }
+    footer a:hover { color: var(--accent); }
 
     @media (max-width: 600px) {
       .scan-compare { grid-template-columns: 1fr; }
@@ -1021,6 +1031,7 @@
         <span class="tag">KVM/QEMU</span>
         <span class="tag">systemd</span>
         <span class="tag">Docker</span>
+        <span class="tag">Active Directory</span>
       </div>
     </div>
     <div class="skill-group">
@@ -1042,6 +1053,10 @@
         <span class="tag">Hardware</span>
         <span class="tag">Remote Support</span>
         <span class="tag">JSM Ticketing</span>
+        <span class="tag">ServiceNow</span>
+        <span class="tag">Tier 1 Support</span>
+        <span class="tag">Office 365</span>
+        <span class="tag">Windows Remote Assistance</span>
       </div>
     </div>
     <div class="skill-group">
@@ -1053,8 +1068,10 @@
         <span class="tag">OPNsense</span>
         <span class="tag">Port Forwarding</span>
         <span class="tag">SSH</span>
+        <span class="tag">Cisco Networks</span>
       </div>
     </div>
+
     <div class="skill-group">
       <h3>Cybersecurity</h3>
       <div class="skill-tags">
@@ -1103,6 +1120,24 @@
     <div class="exp-item">
       <div class="exp-header">
         <div>
+          <div class="exp-title">Service Desk Analyst (Service Desk Technician I)</div>
+          <div class="exp-company">Inserso Corporation — DHS / ICE Contract</div>
+        </div>
+        <div class="exp-duration">Dec 2026 – Present</div>
+      </div>
+      <ul class="exp-bullets">
+        <li>Provide Tier 1 help desk support on a Department of Homeland Security (DHS) contract supporting U.S. Immigration and Customs Enforcement (ICE)</li>
+        <li>Answer phone, chat, and email requests, logging and tracking incidents through ServiceNow</li>
+        <li>Troubleshoot common technical incidents, including local systems setup and network connectivity issues, using established resolution procedures</li>
+        <li>Provide remote support using Windows Remote Assistance and Remote Desktop Services</li>
+        <li>Support Windows desktop environments, Active Directory user accounts, and Office 365</li>
+        <li>Work within government case-management systems, including ADR and GAL</li>
+        <li>Completed the DHS Employment Eligibility Verification process required for this contract position</li>
+      </ul>
+    </div>
+    <div class="exp-item">
+      <div class="exp-header">
+        <div>
           <div class="exp-title">Print Dept. / Onsite Helpdesk IT Associate</div>
           <div class="exp-company">OfficeMax</div>
         </div>
@@ -1123,7 +1158,7 @@
           <div class="exp-title">Enrollment Advisor</div>
           <div class="exp-company">Primavera Online School</div>
         </div>
-        <div class="exp-duration">Oct 2025 – Present</div>
+        <div class="exp-duration">Oct 2025 – Dec 2026</div>
       </div>
       <ul class="exp-bullets">
         <li>Handle high-volume calls with ticket triage and escalation coordination</li>
