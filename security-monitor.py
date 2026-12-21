@@ -21,9 +21,9 @@ from collections import defaultdict
 # ─────────────────────────────────────────
 #  CONFIGURATION
 # ─────────────────────────────────────────
-GMAIL_ADDRESS   = "ben.j.gomez03@gmail.com"
+GMAIL_ADDRESS   = ""
 GMAIL_APP_PASS  = ""   # replace this
-ALERT_TO        = "ben.j.gomez@icloud.com"
+ALERT_TO        = ""
 
 # Which categories to include in the digest
 FAIL2BAN_ALERT      = True
